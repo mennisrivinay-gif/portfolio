@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Vinay Menni — VLSI &amp; Embedded Systems Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05040a;
+      --bg-elevated: #0c0a16;
+      --surface: rgba(17, 14, 29, 0.78);
+      --border: rgba(168, 139, 255, 0.16);
+      --border-strong: rgba(168, 139, 255, 0.38);
+      --purple: #7c4dff;
+      --purple-bright: #a88bff;
+      --lavender: #c4b5fd;
+      --text: #f8f7fc;
+      --muted: #9b95b3;
+      --glow: rgba(124, 77, 255, 0.42);
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Ambient Background Grid + Glows */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(168, 139, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 139, 255, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 20%, transparent 80%);
+    }
+
+    /* Custom Glowing Cursor */
+    .cursor-orb {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate3d(-100px, -100px, 0);
+      background: radial-gradient(circle, rgba(168, 139, 255, 0.45) 0%, rgba(124, 77, 255, 0.14) 50%, transparent 74%);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow: 0 0 28px rgba(124, 77, 255, 0.45);
+      transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+      mix-blend-mode: screen;
+    }
+
+    .cursor-orb.active {
+      width: 68px;
+      height: 68px;
+      border-color: rgba(196, 181, 253, 0.75);
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .cursor-orb { display: none; }
+    }
+
+    /* Top Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px clamp(20px, 5vw, 64px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.scrolled {
+      background: rgba(5, 4, 10, 0.76);
+      backdrop-filter: blur(16px);
+      border-bottom-color: var(--border);
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--purple-bright);
+      position: relative;
+      text-shadow: 0 0 24px rgba(124, 77, 255, 0.55);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 3vw, 38px);
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: rgba(248, 247, 252, 0.85);
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--lavender));
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* Left Social Rail */
+    .social-rail {
+      position: fixed;
+      left: clamp(16px, 2.5vw, 34px);
+      bottom: 38px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .social-rail::after {
+      content: '';
+      width: 1px;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(168, 139, 255, 0.5), transparent);
+    }
+
+    .social-rail a {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: rgba(248, 247, 252, 0.78);
+      border: 1px solid transparent;
+      transition: color 0.25s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .social-rail a:hover {
+      color: var(--lavender);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(124, 77, 255, 0.4);
+    }
+
+    @media (max-width: 900px) {
+      .social-rail { display: none; }
+    }
+
+    /* Hero Section with 3D Depth & Portrait Scrub */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 110px clamp(24px, 6vw, 96px) 60px;
+      display: grid;
+      grid-template-columns: 1.15fr minmax(260px, 420px) 1.15fr;
+      align-items: center;
+      gap: clamp(16px, 2.5vw, 32px);
+      perspective: 1400px;
+      overflow: hidden;
+    }
+
+    .hero-aura {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      width: min(640px, 90vw);
+      height: min(640px, 90vw);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 77, 255, 0.42) 0%, rgba(102, 51, 238, 0.16) 42%, transparent 72%);
+      filter: blur(26px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-left,
+    .hero-right {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.25s ease-out;
+    }
+
+    .hero-right {
+      text-align: right;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      font-weight: 500;
+      color: var(--purple-bright);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 4.7vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-gradient {
+      display: block;
+      background: linear-gradient(180deg, #b8a3ff 0%, rgba(124, 77, 255, 0.35) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .hero-badge {
+      margin-top: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(124, 77, 255, 0.12);
+      border: 1px solid var(--border-strong);
+      font-size: 0.84rem;
+      color: var(--lavender);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #a88bff;
+      box-shadow: 0 0 12px #a88bff;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+
+    .portrait-stage {
+      position: relative;
+      width: min(460px, 86vw);
+      aspect-ratio: 4 / 4.2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    .portrait-ring-glow {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 139, 255, 0.36) 0%, rgba(124, 77, 255, 0.14) 55%, transparent 74%);
+      filter: blur(22px);
+      transform: translateZ(-40px);
+    }
+
+    .portrait-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(30px);
+      mix-blend-mode: lighten;
+      mask-image: radial-gradient(ellipse 68% 74% at 50% 48%, black 38%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 74% at 50% 48%, black 38%, transparent 80%);
+    }
+
+    .portrait-frame-wrap img {
+      width: 155%;
+      height: 105%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: contrast(1.04) saturate(1.02);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Floating 3D Overflow Chips */
+    .float-chip {
+      position: absolute;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(13, 10, 24, 0.82);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(124, 77, 255, 0.25);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--lavender);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateZ(70px);
+      pointer-events: none;
+      animation: floatY 4.5s ease-in-out infinite;
+    }
+
+    .float-chip.chip-1 {
+      top: 14%;
+      left: -6%;
+    }
+
+    .float-chip.chip-2 {
+      bottom: 16%;
+      right: -4%;
+      animation-delay: -2.1s;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateZ(70px) translateY(0px); }
+      50% { transform: translateZ(70px) translateY(-10px); }
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 96px;
+        gap: 24px;
+      }
+      .hero-right { text-align: center; }
+      .hero-center { order: -1; }
+      .portrait-stage { width: min(340px, 84vw); }
+      .float-chip.chip-1 { left: 0; }
+      .float-chip.chip-2 { right: 0; }
+    }
+
+    /* Common Section Layout */
+    section.block {
+      position: relative;
+      z-index: 1;
+      padding: clamp(72px, 10vw, 128px) clamp(20px, 7vw, 110px);
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+
+    .accent-text {
+      background: linear-gradient(135deg, #c4b5fd 0%, #7c4dff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 620px;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px) scale(0.98);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* About Section */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 420px) 1fr;
+      align-items: center;
+      gap: clamp(32px, 6vw, 84px);
+    }
+
+    .about-visual {
+      position: relative;
+      perspective: 1000px;
+    }
+
+    .about-card-3d {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(124, 77, 255, 0.32), #090713 72%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 48px rgba(124, 77, 255, 0.18);
+      aspect-ratio: 4 / 4.4;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+
+    .about-card-3d img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+    }
+
+    .about-card-overlay {
+      position: absolute;
+      inset: auto 18px 18px 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(8, 6, 16, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transform: translateZ(35px);
+    }
+
+    .about-card-overlay strong {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    .about-card-overlay span {
+      font-size: 0.78rem;
+      color: var(--purple-bright);
+    }
+
+    .about-copy p {
+      color: var(--muted);
+      font-size: 1.04rem;
+      margin-bottom: 24px;
+      max-width: 580px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .stat-box strong {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      color: var(--lavender);
+      display: block;
+    }
+
+    .stat-box span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .glow-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, #7c4dff 0%, #9b72ff 100%);
+      color: #fff;
+      box-shadow: 0 0 28px rgba(124, 77, 255, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 42px rgba(168, 139, 255, 0.8);
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 0.92rem;
+      border: 1px solid var(--border-strong);
+      color: var(--lavender);
+      background: rgba(124, 77, 255, 0.08);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(124, 77, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .stat-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* 3D Overflow Projects Carousel */
+    .projects-section {
+      position: relative;
+      z-index: 1;
+      padding: clamp(72px, 10vw, 120px) 0;
+      overflow: hidden;
+    }
+
+    .projects-header {
+      max-width: 1360px;
+      margin: 0 auto 44px;
+      padding: 0 clamp(20px, 7vw, 110px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .circle-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      color: var(--lavender);
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .circle-btn:hover {
+      background: rgba(124, 77, 255, 0.25);
+      box-shadow: 0 0 22px rgba(124, 77, 255, 0.45);
+      transform: scale(1.06);
+    }
+
+    .overflow-viewport {
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      perspective: 1600px;
+      padding: 28px clamp(20px, 10vw, 160px) 48px;
+      cursor: grab;
+    }
+
+    .overflow-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .overflow-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .overflow-track {
+      display: flex;
+      gap: clamp(22px, 3vw, 40px);
+      width: max-content;
+      transform-style: preserve-3d;
+    }
+
+    .project-card {
+      position: relative;
+      width: clamp(300px, 36vw, 460px);
+      border-radius: 28px;
+      padding: 26px;
+      background: linear-gradient(180deg, rgba(20, 16, 36, 0.92) 0%, rgba(10, 8, 18, 0.98) 100%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.18s ease-out;
+      flex-shrink: 0;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(168, 139, 255, 0.18), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .project-card::after {
+      content: '';
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: -36px;
+      height: 80px;
+      background: radial-gradient(ellipse at center, rgba(124, 77, 255, 0.55), transparent 72%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 40px rgba(124, 77, 255, 0.2);
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .project-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      transform: translateZ(24px);
+    }
+
+    .project-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: rgba(196, 181, 253, 0.25);
+      line-height: 1;
+    }
+
+    .project-cat {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(124, 77, 255, 0.14);
+      border: 1px solid var(--border-strong);
+      color: var(--lavender);
+    }
+
+    .project-preview {
+      position: relative;
+      height: 190px;
+      border-radius: 18px;
+      background: #070511;
+      border: 1px solid rgba(168, 139, 255, 0.14);
+      margin-bottom: 22px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      transform: translateZ(32px);
+    }
+
+    .project-preview svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      transform: translateZ(26px);
+    }
+
+    .project-desc {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 20px;
+      transform: translateZ(18px);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      transform: translateZ(20px);
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(168, 139, 255, 0.18);
+      color: #d6cff5;
+    }
+
+    /* Work Experience / Education Toggle & Timeline */
+    .journey-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .pill-toggle button {
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--muted);
+      transition: all 0.25s ease;
+    }
+
+    .pill-toggle button.active {
+      background: linear-gradient(135deg, #7c4dff 0%, #9b72ff 100%);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(124, 77, 255, 0.5);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--purple-bright), rgba(124, 77, 255, 0.15));
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 24px 28px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .timeline-item:hover {
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -34px;
+      top: 30px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--purple-bright);
+      box-shadow: 0 0 18px var(--purple);
+      border: 3px solid var(--bg);
+    }
+
+    .timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-meta h3 {
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+    }
+
+    .timeline-date {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--purple-bright);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(124, 77, 255, 0.14);
+    }
+
+    .timeline-org {
+      color: var(--lavender);
+      font-weight: 500;
+      font-size: 0.96rem;
+      margin-bottom: 12px;
+    }
+
+    .timeline-points {
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Skills / What I Offer Cards */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 26px;
+      margin-top: 36px;
+    }
+
+    @media (max-width: 820px) {
+      .skills-grid { grid-template-columns: 1fr; }
+    }
+
+    .skill-card {
+      position: relative;
+      padding: 28px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 77, 255, 0.36), transparent 70%);
+      pointer-events: none;
+    }
+
+    .skill-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .skill-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .skill-card-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+    }
+
+    .skill-card-head p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .chevron-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.3s ease, background 0.25s ease;
+    }
+
+    .skill-card.open .chevron-btn {
+      transform: rotate(180deg);
+      background: rgba(124, 77, 255, 0.2);
+    }
+
+    .skill-card-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s ease, margin-top 0.32s ease;
+    }
+
+    .skill-card.open .skill-card-body {
+      grid-template-rows: 1fr;
+      margin-top: 22px;
+    }
+
+    .skill-card-inner {
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skill-pill {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(124, 77, 255, 0.1);
+      border: 1px solid rgba(168, 139, 255, 0.24);
+      font-size: 0.86rem;
+      color: #e6e0ff;
+    }
+
+    /* Overflowing Certifications Marquee */
+    .marquee-section {
+      position: relative;
+      z-index: 1;
+      padding: clamp(64px, 9vw, 110px) 0;
+      overflow: hidden;
+    }
+
+    .marquee-head {
+      max-width: 1360px;
+      margin: 0 auto 38px;
+      padding: 0 clamp(20px, 7vw, 110px);
+    }
+
+    .marquee-mask {
+      mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 18px;
+      width: max-content;
+      animation: marqueeLeft 32s linear infinite;
+    }
+
+    .marquee-track.reverse {
+      animation: marqueeRight 36s linear infinite;
+    }
+
+    .marquee-mask:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes marqueeRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    .cert-card {
+      width: 340px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .cert-card::after {
+      content: '';
+      position: absolute;
+      left: 20%;
+      right: 20%;
+      bottom: -24px;
+      height: 44px;
+      background: radial-gradient(ellipse, rgba(124, 77, 255, 0.45), transparent 72%);
+      filter: blur(12px);
+    }
+
+    .cert-issuer {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--purple-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .cert-title {
+      font-family: var(--font-display);
+      font-size: 1.06rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .cert-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Contact & Footer */
+    .contact-wrap {
+      text-align: center;
+      padding-bottom: 64px;
+    }
+
+    .contact-cta {
+      margin: 26px auto 52px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      text-align: left;
+      padding: 32px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    .contact-col h4 {
+      font-family: var(--font-display);
+      color: var(--purple-bright);
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .contact-col p,
+    .contact-col a {
+      display: block;
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+      transition: color 0.2s ease;
+    }
+
+    .contact-col a:hover {
+      color: var(--text);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 26px 20px 38px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="cursor-orb" id="cursorOrb"></div>
+
+  <header class="site-header" id="siteHeader">
+    <a href="#top" class="brand">Vinay Menni</a>
+    <nav class="nav-links">
+      <a href="#about">About Me</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <aside class="social-rail" aria-label="Quick Links">
+    <a href="https://www.linkedin.com/in/menni-sri-vinay-95a76a35a/" target="_blank" rel="noopener" title="LinkedIn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+    </a>
+    <a href="mailto:mennisrivinay@gmail.com" title="Email">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    </a>
+    <a href="tel:+919705263369" title="Call +91 9705263369">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </a>
+  </aside>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="hero-aura"></div>
+
+      <div class="hero-left" id="heroLeft">
+        <span class="eyebrow">Hello, I'm</span>
+        <h1 class="hero-title">Sri Vinay<br />Menni</h1>
+        <div class="hero-badge">
+          <span class="dot"></span>
+          <span>4th Year B.Tech ECE • SRKR</span>
+        </div>
+      </div>
+
+      <div class="hero-center" id="heroCenter">
+        <div class="portrait-stage">
+          <div class="portrait-ring-glow"></div>
+          <div class="portrait-frame-wrap">
+            <img id="heroPortrait" src="ezgif-frame-001.jpg" alt="Sri Vinay Menni portrait" />
+          </div>
+          <div class="float-chip chip-1">
+            <span>RTL &amp; Verilog HDL</span>
+          </div>
+          <div class="float-chip chip-2">
+            <span>Embedded &amp; FPGA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right" id="heroRight">
+        <span class="eyebrow">Aspiring</span>
+        <div class="hero-title">
+          <span class="hero-gradient" id="roleCycle">VLSI &amp; Embedded</span>
+          <span>Engineer</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="block reveal" id="about">
+      <div class="about-grid">
+        <div class="about-visual">
+          <div class="about-card-3d tilt-target">
+            <img id="aboutPortrait" src="ezgif-frame-118.jpg" alt="Sri Vinay Menni smiling portrait" />
+            <div class="about-card-overlay">
+              <div>
+                <strong>SRKR Engineering College</strong>
+                <span>Bhimavaram, Andhra Pradesh</span>
+              </div>
+              <span style="font-weight: 700;">ECE '27</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-copy">
+          <h2 class="section-heading">
+            <span class="accent-text">Precision</span> In Every Circuit
+          </h2>
+          <p>
+            Proactive and detail-driven 4th-year B.Tech Electronics &amp; Communication Engineering student specializing in VLSI Design and Embedded Systems. With a strong foundation in RTL design, Verilog HDL, FPGA implementation, and microcontroller-based hardware integration, I build, debug, and optimize reliable circuit and embedded prototypes.
+          </p>
+
+          <div class="stat-row">
+            <div class="stat-box">
+              <strong>+25%</strong>
+              <span>Sorting Efficiency Gain</span>
+            </div>
+            <div class="stat-box">
+              <strong>7 Months</strong>
+              <span>Industrial PCB Intern</span>
+            </div>
+            <div class="stat-box">
+              <strong>5 Certs</strong>
+              <span>NPTEL • Cisco • Udemy</span>
+            </div>
+          </div>
+
+          <div class="cta-group">
+            <a href="#projects" class="glow-btn">Explore Projects</a>
+            <a href="https://www.linkedin.com/in/menni-sri-vinay-95a76a35a/" target="_blank" rel="noopener" class="ghost-btn">LinkedIn Profile</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Overflow Projects -->
+    <section class="projects-section reveal" id="projects">
+      <div class="projects-header">
+        <div>
+          <h2 class="section-heading">Featured <span class="accent-text">Projects</span></h2>
+          <p class="section-sub">Drag, scroll sideways, or hover across cards for 3D depth — hardware prototypes built from sensors to embedded control.</p>
+        </div>
+        <div class="carousel-controls">
+          <button class="circle-btn" id="prevProj" aria-label="Previous project">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="circle-btn" id="nextProj" aria-label="Next project">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-viewport" id="overflowViewport">
+        <div class="overflow-track" id="overflowTrack">
+          <!-- Card 01 -->
+          <article class="project-card tilt-target">
+            <div class="project-top">
+              <span class="project-num">01</span>
+              <span class="project-cat">Embedded + AI</span>
+            </div>
+            <div class="project-preview">
+              <svg viewBox="0 0 400 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="24" y="24" width="352" height="142" rx="14" stroke="rgba(168,139,255,0.22)" stroke-dasharray="4 4"/>
+                <rect x="46" y="64" width="84" height="62" rx="10" fill="rgba(124,77,255,0.16)" stroke="#a88bff"/>
+                <text x="88" y="92" fill="#e9e2ff" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" text-anchor="middle">SENSORS</text>
+                <text x="88" y="109" fill="#9b95b3" font-family="Inter, sans-serif" font-size="9" text-anchor="middle">Cap • Ind • IR</text>
+                <path d="M130 95 H166" stroke="#a88bff" stroke-width="2"/>
+                <rect x="166" y="54" width="96" height="82" rx="12" fill="rgba(124,77,255,0.28)" stroke="#c4b5fd"/>
+                <text x="214" y="91" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" text-anchor="middle">ARDUINO</text>
+                <text x="214" y="109" fill="#c4b5fd" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">AI Classifier</text>
+                <path d="M262 95 H294" stroke="#a88bff" stroke-width="2"/>
+                <rect x="294" y="64" width="64" height="62" rx="10" fill="rgba(124,77,255,0.16)" stroke="#a88bff"/>
+                <text x="326" y="92" fill="#e9e2ff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" text-anchor="middle">+25%</text>
+                <text x="326" y="109" fill="#9b95b3" font-family="Inter, sans-serif" font-size="9" text-anchor="middle">Sorting</text>
+              </svg>
+            </div>
+            <h3 class="project-title">Automated Waste Segregation System</h3>
+            <p class="project-desc">Arduino Uno–based AI-assisted embedded prototype combining capacitive, inductive, and IR sensors for material classification, improving sorting efficiency by 25%.</p>
+            <div class="tag-list">
+              <span class="tag">Arduino Uno</span>
+              <span class="tag">Capacitive &amp; Inductive</span>
+              <span class="tag">IR Sensors</span>
+              <span class="tag">Embedded C</span>
+            </div>
+          </article>
+
+          <!-- Card 02 -->
+          <article class="project-card tilt-target">
+            <div class="project-top">
+              <span class="project-num">02</span>
+              <span class="project-cat">Real-Time Control</span>
+            </div>
+            <div class="project-preview">
+              <svg viewBox="0 0 400 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M28 110 Q60 40 92 110 T156 110 T220 90 T284 110 T372 110" stroke="#7c4dff" stroke-width="3" fill="none"/>
+                <path d="M28 110 Q60 75 92 110 T156 110 T220 100 T284 110 T372 110" stroke="#c4b5fd" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+                <rect x="138" y="30" width="124" height="32" rx="16" fill="rgba(124,77,255,0.22)" stroke="#a88bff"/>
+                <text x="200" y="50" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" text-anchor="middle">ADAPTIVE dB LOOP</text>
+                <text x="200" y="156" fill="#9b95b3" font-family="Inter, sans-serif" font-size="10" text-anchor="middle">Sound Sensor Feedback → Actuator Regulation</text>
+              </svg>
+            </div>
+            <h3 class="project-title">Automatic Noise Level Controller</h3>
+            <p class="project-desc">Arduino Uno–based real-time noise regulation system integrating sound sensors and actuators for adaptive environmental acoustic control.</p>
+            <div class="tag-list">
+              <span class="tag">Arduino Uno</span>
+              <span class="tag">Sound Sensors</span>
+              <span class="tag">Actuators</span>
+              <span class="tag">Real-Time Control</span>
+            </div>
+          </article>
+
+          <!-- Card 03 -->
+          <article class="project-card tilt-target">
+            <div class="project-top">
+              <span class="project-num">03</span>
+              <span class="project-cat">IoT + Predictive</span>
+            </div>
+            <div class="project-preview">
+              <svg viewBox="0 0 400 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="200" cy="95" r="56" stroke="rgba(168,139,255,0.35)" stroke-width="2"/>
+                <circle cx="200" cy="95" r="38" fill="rgba(124,77,255,0.18)" stroke="#c4b5fd" stroke-width="1.5"/>
+                <text x="200" y="92" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" text-anchor="middle">IoT NODE</text>
+                <text x="200" y="108" fill="#c4b5fd" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">Temp &amp; Compressor</text>
+                <line x1="76" y1="58" x2="152" y2="76" stroke="#7c4dff" stroke-width="1.5"/>
+                <line x1="324" y1="58" x2="248" y2="76" stroke="#7c4dff" stroke-width="1.5"/>
+                <rect x="34" y="42" width="66" height="28" rx="8" fill="#130e24" stroke="#7c4dff"/>
+                <text x="67" y="60" fill="#d6cff5" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">Thermal</text>
+                <rect x="300" y="42" width="66" height="28" rx="8" fill="#130e24" stroke="#7c4dff"/>
+                <text x="333" y="60" fill="#d6cff5" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">Uptime</text>
+              </svg>
+            </div>
+            <h3 class="project-title">Smart Refrigeration Monitoring (IoT)</h3>
+            <p class="project-desc">Arduino Uno–based IoT-driven predictive maintenance model for continuous temperature telemetry and compressor control to maximize system reliability.</p>
+            <div class="tag-list">
+              <span class="tag">Arduino Uno</span>
+              <span class="tag">IoT Telemetry</span>
+              <span class="tag">Compressor Control</span>
+              <span class="tag">Predictive Model</span>
+            </div>
+          </article>
+
+          <!-- Card 04 (VLSI / FPGA Focus from Skills) -->
+          <article class="project-card tilt-target">
+            <div class="project-top">
+              <span class="project-num">04</span>
+              <span class="project-cat">VLSI &amp; RTL</span>
+            </div>
+            <div class="project-preview">
+              <svg viewBox="0 0 400 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="132" y="42" width="136" height="106" rx="14" fill="rgba(124,77,255,0.16)" stroke="#c4b5fd" stroke-width="1.8"/>
+                <rect x="158" y="66" width="84" height="58" rx="8" fill="rgba(168,139,255,0.18)" stroke="#7c4dff"/>
+                <text x="200" y="93" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" text-anchor="middle">RTL / FPGA</text>
+                <text x="200" y="109" fill="#c4b5fd" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">Verilog • Xilinx ISE</text>
+                <path d="M96 64 H132 M96 95 H132 M96 126 H132 M268 64 H304 M268 95 H304 M268 126 H304" stroke="#a88bff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="project-title">RTL Design &amp; Circuit Simulation</h3>
+            <p class="project-desc">Digital hardware design and verification workflow spanning Verilog HDL modeling, FPGA synthesis in Xilinx ISE, and analog/mixed-signal simulation in Multisim &amp; MATLAB.</p>
+            <div class="tag-list">
+              <span class="tag">Verilog HDL</span>
+              <span class="tag">Xilinx ISE</span>
+              <span class="tag">Multisim</span>
+              <span class="tag">PCB Design</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience & Education -->
+    <section class="block reveal" id="experience">
+      <div class="journey-head">
+        <div>
+          <h2 class="section-heading">My <span class="accent-text">Experience</span> &amp; Education</h2>
+          <p class="section-sub">Hands-on industrial hardware debugging paired with diploma and B.Tech ECE training.</p>
+        </div>
+        <div class="pill-toggle" role="tablist">
+          <button class="active" data-tab="expPanel" role="tab" aria-selected="true">Experience</button>
+          <button data-tab="eduPanel" role="tab" aria-selected="false">Education</button>
+        </div>
+      </div>
+
+      <div class="timeline tab-panel active" id="expPanel">
+        <div class="timeline-item">
+          <div class="timeline-meta">
+            <h3>Internship Student</h3>
+            <span class="timeline-date">01/2023 – 07/2023</span>
+          </div>
+          <div class="timeline-org">Raghuram Refrigeration Works • Eluru, Andhra Pradesh</div>
+          <ul class="timeline-points">
+            <li>Diagnosed and resolved electrical, sensor, and PCB-level faults in industrial and commercial refrigeration systems to reduce recurring breakdowns and improve uptime.</li>
+            <li>Performed routine and preventive maintenance, coordinated servicing activities, and supported technicians on-site while ensuring safety and compliance standards.</li>
+            <li>Maintained detailed service documentation, managed work scheduling and parts ordering, and organized maintenance records for efficient follow-up and reporting.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline tab-panel" id="eduPanel">
+        <div class="timeline-item">
+          <div class="timeline-meta">
+            <h3>B.Tech in Electronics &amp; Communication Engineering</h3>
+            <span class="timeline-date">Expected 12/2027 (4th Year)</span>
+          </div>
+          <div class="timeline-org">Sagi Rama Krishnam Raju Engineering College (AU) • Bhimavaram, Andhra Pradesh</div>
+          <ul class="timeline-points">
+            <li>Specializing in VLSI Design, RTL modeling, FPGA implementation, and Embedded Systems development.</li>
+          </ul>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-meta">
+            <h3>Diploma in Electronics &amp; Communication Engineering</h3>
+            <span class="timeline-date">12/2024</span>
+          </div>
+          <div class="timeline-org">Sri Vasavi Engineering College (AU) • Tadepalle, Andhra Pradesh</div>
+          <ul class="timeline-points">
+            <li>Built strong practical foundations in circuit simulation, PCB fault diagnostics, and microcontroller hardware.</li>
+          </ul>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-meta">
+            <h3>Secondary School Certificate (SSC)</h3>
+            <span class="timeline-date">12/2021</span>
+          </div>
+          <div class="timeline-org">Ravindra Bharathi School • Nidadavole, Andhra Pradesh, 534302</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills / What I Offer -->
+    <section class="block reveal" id="skills">
+      <h2 class="section-heading">Technical <span class="accent-text">Arsenal</span></h2>
+      <p class="section-sub">Core semiconductor, simulation, and embedded hardware capabilities.</p>
+
+      <div class="skills-grid">
+        <div class="skill-card open">
+          <button class="skill-card-head" type="button">
+            <div>
+              <h3>VLSI, RTL &amp; Simulation</h3>
+              <p>Languages, hardware description &amp; EDA toolchains</p>
+            </div>
+            <span class="chevron-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div class="skill-card-body">
+            <div class="skill-card-inner">
+              <span class="skill-pill">Verilog HDL</span>
+              <span class="skill-pill">RTL Design</span>
+              <span class="skill-pill">FPGA Implementation</span>
+              <span class="skill-pill">Xilinx ISE</span>
+              <span class="skill-pill">Circuit Simulation</span>
+              <span class="skill-pill">PCB Design</span>
+              <span class="skill-pill">Multisim</span>
+              <span class="skill-pill">MATLAB</span>
+              <span class="skill-pill">C</span>
+              <span class="skill-pill">C++</span>
+              <span class="skill-pill">Python</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-card open">
+          <button class="skill-card-head" type="button">
+            <div>
+              <h3>Embedded Systems &amp; Hardware</h3>
+              <p>Microcontrollers, sensors &amp; field diagnostics</p>
+            </div>
+            <span class="chevron-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div class="skill-card-body">
+            <div class="skill-card-inner">
+              <span class="skill-pill">Arduino Uno</span>
+              <span class="skill-pill">Raspberry Pi</span>
+              <span class="skill-pill">Microcontrollers</span>
+              <span class="skill-pill">IoT Systems</span>
+              <span class="skill-pill">Hardware–Software Integration</span>
+              <span class="skill-pill">Sensor Interfacing</span>
+              <span class="skill-pill">PCB Fault Diagnostics</span>
+              <span class="skill-pill">Preventive Maintenance</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overflowing Certifications & Languages Marquee -->
+    <section class="marquee-section reveal" id="certifications">
+      <div class="marquee-head">
+        <h2 class="section-heading">Verified <span class="accent-text">Certifications</span></h2>
+        <p class="section-sub">Continuous learning across VLSI, computer architecture, FPGA design, and embedded programming.</p>
+      </div>
+
+      <div class="marquee-mask">
+        <div class="marquee-track">
+          <div class="cert-card">
+            <div class="cert-issuer">NPTEL</div>
+            <div class="cert-title">VLSI Design</div>
+            <div class="cert-note">CMOS logic, layout fundamentals &amp; digital IC design</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">NPTEL</div>
+            <div class="cert-title">Computer Architecture &amp; Organization</div>
+            <div class="cert-note">Processor datapaths, memory hierarchy &amp; instruction pipelines</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Udemy</div>
+            <div class="cert-title">FPGA &amp; Verilog HDL Fundamentals</div>
+            <div class="cert-note">Synthesizable RTL coding &amp; FPGA testbench verification</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Coursera</div>
+            <div class="cert-title">Embedded Systems Programming (Audit)</div>
+            <div class="cert-note">Low-level firmware architecture &amp; hardware interfacing</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Cisco</div>
+            <div class="cert-title">Computer Fundamentals</div>
+            <div class="cert-note">Hardware systems, networking basics &amp; troubleshooting</div>
+          </div>
+          <!-- Duplicate for seamless loop -->
+          <div class="cert-card">
+            <div class="cert-issuer">NPTEL</div>
+            <div class="cert-title">VLSI Design</div>
+            <div class="cert-note">CMOS logic, layout fundamentals &amp; digital IC design</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">NPTEL</div>
+            <div class="cert-title">Computer Architecture &amp; Organization</div>
+            <div class="cert-note">Processor datapaths, memory hierarchy &amp; instruction pipelines</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Udemy</div>
+            <div class="cert-title">FPGA &amp; Verilog HDL Fundamentals</div>
+            <div class="cert-note">Synthesizable RTL coding &amp; FPGA testbench verification</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Coursera</div>
+            <div class="cert-title">Embedded Systems Programming (Audit)</div>
+            <div class="cert-note">Low-level firmware architecture &amp; hardware interfacing</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Cisco</div>
+            <div class="cert-title">Computer Fundamentals</div>
+            <div class="cert-note">Hardware systems, networking basics &amp; troubleshooting</div>
+          </div>
+        </div>
+
+        <div class="marquee-track reverse">
+          <div class="cert-card">
+            <div class="cert-issuer">Languages</div>
+            <div class="cert-title">Telugu (Native)</div>
+            <div class="cert-note">Native fluency for regional &amp; on-site team coordination</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Languages</div>
+            <div class="cert-title">English (Fluent)</div>
+            <div class="cert-note">Technical documentation, reports &amp; engineering communication</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Languages</div>
+            <div class="cert-title">Hindi (Basic)</div>
+            <div class="cert-note">Working conversational proficiency</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Domain Focus</div>
+            <div class="cert-title">Semiconductor &amp; Embedded</div>
+            <div class="cert-note">Open to VLSI, RTL, FPGA &amp; Embedded Engineer roles</div>
+          </div>
+          <!-- Duplicate -->
+          <div class="cert-card">
+            <div class="cert-issuer">Languages</div>
+            <div class="cert-title">Telugu (Native)</div>
+            <div class="cert-note">Native fluency for regional &amp; on-site team coordination</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Languages</div>
+            <div class="cert-title">English (Fluent)</div>
+            <div class="cert-note">Technical documentation, reports &amp; engineering communication</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Languages</div>
+            <div class="cert-title">Hindi (Basic)</div>
+            <div class="cert-note">Working conversational proficiency</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-issuer">Domain Focus</div>
+            <div class="cert-title">Semiconductor &amp; Embedded</div>
+            <div class="cert-note">Open to VLSI, RTL, FPGA &amp; Embedded Engineer roles</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="block contact-wrap reveal" id="contact">
+      <h2 class="section-heading">Let's Build <span class="accent-text">Hardware</span> Together</h2>
+      <p class="section-sub" style="margin: 0 auto;">Available for VLSI Design, RTL/FPGA, and Embedded Systems opportunities &amp; final-year collaborations.</p>
+
+      <div class="contact-cta">
+        <button class="glow-btn" id="copyEmailBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyEmailLabel">Copy Email</span>
+        </button>
+        <a href="mailto:mennisrivinay@gmail.com" class="ghost-btn">Send Email</a>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-col">
+          <h4>Contact Details</h4>
+          <a href="mailto:mennisrivinay@gmail.com">mennisrivinay@gmail.com</a>
+          <a href="tel:+919705263369">+91 9705263369</a>
+          <p>Bhimavaram, Andhra Pradesh</p>
+        </div>
+        <div class="contact-col">
+          <h4>Academic Profile</h4>
+          <p>Sagi Rama Krishnam Raju Engineering College (AU)</p>
+          <p>B.Tech 4th Year — ECE</p>
+          <p>Specialization: VLSI &amp; Embedded Systems</p>
+        </div>
+        <div class="contact-col">
+          <h4>Connect</h4>
+          <a href="https://www.linkedin.com/in/menni-sri-vinay-95a76a35a/" target="_blank" rel="noopener">LinkedIn Profile</a>
+          <a href="mailto:mennisrivinay@gmail.com">Direct Email</a>
+          <a href="tel:+919705263369">Call Direct</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Sri Vinay Menni • B.Tech ECE, SRKR Engineering College © 2026
+  </footer>
+
+  <script>
+    (() => {
+      // 1. Custom glowing orb cursor
+      const orb = document.getElementById('cursorOrb');
+      let mouseX = -100, mouseY = -100, orbX = -100, orbY = -100;
+
+      window.addEventListener('pointermove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      }, { passive: true });
+
+      function animateCursor() {
+        orbX += (mouseX - orbX) * 0.18;
+        orbY += (mouseY - orbY) * 0.18;
+        orb.style.transform = `translate3d(${orbX - orb.offsetWidth / 2}px, ${orbY - orb.offsetHeight / 2}px, 0)`;
+        requestAnimationFrame(animateCursor);
+      }
+      requestAnimationFrame(animateCursor);
+
+      document.querySelectorAll('a, button, .project-card').forEach((el) => {
+        el.addEventListener('mouseenter', () => orb.classList.add('active'));
+        el.addEventListener('mouseleave', () => orb.classList.remove('active'));
+      });
+
+      // 2. Sticky header blur on scroll + Hero portrait frame scrub & 3D parallax
+      const header = document.getElementById('siteHeader');
+      const hero = document.getElementById('hero');
+      const heroCenter = document.getElementById('heroCenter');
+      const heroLeft = document.getElementById('heroLeft');
+      const heroRight = document.getElementById('heroRight');
+      const heroPortrait = document.getElementById('heroPortrait');
+
+      // Preload subset of portrait frames for ultra-smooth hero scroll smile/zoom
+      const frameIndices = [];
+      for (let i = 1; i <= 118; i += 2) frameIndices.push(i);
+      frameIndices.push(118);
+      const preloaded = frameIndices.map((n) => {
+        const img = new Image();
+        img.src = `ezgif-frame-${String(n).padStart(3, '0')}.jpg`;
+        return img;
+      });
+
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        header.classList.toggle('scrolled', y > 24);
+
+        const heroProgress = Math.min(Math.max(y / Math.max(window.innerHeight * 0.85, 1), 0), 1);
+        const idx = Math.min(Math.floor(heroProgress * (preloaded.length - 1)), preloaded.length - 1);
+        if (preloaded[idx] && preloaded[idx].complete && preloaded[idx].naturalWidth > 0) {
+          heroPortrait.src = preloaded[idx].src;
+        }
+      }, { passive: true });
+
+      hero.addEventListener('pointermove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        heroCenter.style.transform = `rotateY(${nx * 14}deg) rotateX(${-ny * 10}deg)`;
+        heroLeft.style.transform = `translate3d(${nx * -14}px, ${ny * -10}px, 0)`;
+        heroRight.style.transform = `translate3d(${nx * 14}px, ${ny * 10}px, 0)`;
+      }, { passive: true });
+
+      hero.addEventListener('pointerleave', () => {
+        heroCenter.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        heroLeft.style.transform = 'translate3d(0,0,0)';
+        heroRight.style.transform = 'translate3d(0,0,0)';
+      });
+
+      // 3. Role text cycle
+      const roles = ['VLSI & Embedded', 'RTL & Verilog', 'FPGA Hardware'];
+      const roleEl = document.getElementById('roleCycle');
+      let roleIdx = 0;
+      setInterval(() => {
+        roleIdx = (roleIdx + 1) % roles.length;
+        roleEl.style.opacity = '0.25';
+        setTimeout(() => {
+          roleEl.textContent = roles[roleIdx];
+          roleEl.style.opacity = '1';
+        }, 220);
+      }, 3200);
+      roleEl.style.transition = 'opacity 0.25s ease';
+
+      // 4. 3D Tilt on project cards & about card
+      document.querySelectorAll('.tilt-target').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          const rotY = (x - 0.5) * 14;
+          const rotX = (0.5 - y) * 14;
+          card.style.setProperty('--mx', `${x * 100}%`);
+          card.style.setProperty('--my', `${y * 100}%`);
+          card.style.transform = `perspective(1100px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.015)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = '';
+        });
+      });
+
+      // 5. 3D Overflow Horizontal Carousel (drag, wheel-assist & buttons)
+      const viewport = document.getElementById('overflowViewport');
+      const cards = Array.from(document.querySelectorAll('.project-card'));
+      let isDown = false, startX = 0, scrollStart = 0;
+
+      function update3DCoverflow() {
+        const vpRect = viewport.getBoundingClientRect();
+        const vpCenter = vpRect.left + vpRect.width / 2;
+        cards.forEach((card) => {
+          if (card.matches(':hover')) return;
+          const cRect = card.getBoundingClientRect();
+          const cCenter = cRect.left + cRect.width / 2;
+          const offset = (cCenter - vpCenter) / Math.max(vpRect.width * 0.55, 1);
+          const clamped = Math.max(-1.2, Math.min(1.2, offset));
+          const rotY = -clamped * 14;
+          const tz = -Math.abs(clamped) * 55;
+          const sc = 1 - Math.abs(clamped) * 0.05;
+          card.style.transform = `perspective(1400px) translateZ(${tz}px) rotateY(${rotY}deg) scale(${sc})`;
+        });
+      }
+
+      viewport.addEventListener('scroll', update3DCoverflow, { passive: true });
+      window.addEventListener('resize', update3DCoverflow, { passive: true });
+      update3DCoverflow();
+
+      viewport.addEventListener('pointerdown', (e) => {
+        isDown = true;
+        viewport.classList.add('dragging');
+        startX = e.pageX - viewport.offsetLeft;
+        scrollStart = viewport.scrollLeft;
+      });
+      window.addEventListener('pointerup', () => {
+        isDown = false;
+        viewport.classList.remove('dragging');
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (!isDown) return;
+        const x = e.pageX - viewport.offsetLeft;
+        viewport.scrollLeft = scrollStart - (x - startX) * 1.4;
+      });
+
+      document.getElementById('prevProj').addEventListener('click', () => {
+        viewport.scrollBy({ left: -380, behavior: 'smooth' });
+      });
+      document.getElementById('nextProj').addEventListener('click', () => {
+        viewport.scrollBy({ left: 380, behavior: 'smooth' });
+      });
+
+      // 6. Experience / Education pill tabs
+      document.querySelectorAll('.pill-toggle button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pill-toggle button').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // 7. Expandable Skill Cards + smooth #top scroll
+      document.querySelectorAll('.skill-card-head').forEach((head) => {
+        head.setAttribute('aria-expanded', 'true');
+        head.addEventListener('click', () => {
+          const card = head.closest('.skill-card');
+          const isOpen = card.classList.toggle('open');
+          head.setAttribute('aria-expanded', String(isOpen));
+        });
+      });
+
+      document.querySelector('.brand').addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 8. Copy Email CTA
+      const copyBtn = document.getElementById('copyEmailBtn');
+      const copyLabel = document.getElementById('copyEmailLabel');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText('mennisrivinay@gmail.com');
+          copyLabel.textContent = 'Copied mennisrivinay@gmail.com!';
+          setTimeout(() => { copyLabel.textContent = 'Copy Email'; }, 2400);
+        } catch {
+          window.location.href = 'mailto:mennisrivinay@gmail.com';
+        }
+      });
+
+      // 9. ScrollReveal Observer
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    })();
+  </script>
+</body>
+</html>
